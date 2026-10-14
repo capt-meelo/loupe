@@ -51,7 +51,19 @@ The Analyzer opens on one dashboard for both modes. Each app with a stored resul
 
 Every finding has a severity, a description, the evidence with an **Open in Decompiler** jump, steps to reproduce, a recommendation, and related OWASP and CWE references. Results are honest about gaps: rules that were inconclusive, not tested or failed are listed with the reason, and no finding is reported without evidence. **Export** saves a Markdown report with finding IDs such as `INSH-01`.
 
-Dynamic probes that change app state are off by default, and the session is blocked unless the installed build matches the decompiled APK. See [`DEVELOPMENT.md`](DEVELOPMENT.md) for how the rules and probes work.
+## Loupe and MobSF
+
+If you have used [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF), a lot of Loupe will look familiar. Both decompile an APK and scan its manifest, network config and code, both pair that static scan with a dynamic session on the running app, and both can use Frida. Both tie findings to security references such as OWASP and CWE, both can export a report, and both run on your own machine, so an app under test is not uploaded to a hosted service. MobSF also covers iOS and Windows apps and has a REST API for scripting. Loupe is Android only.
+
+The difference is where the work happens. MobSF is a server you start, and its dynamic analyzer drives a rooted emulator or VM, such as Genymotion or an Android Studio AVD up to Android 11. Loupe runs in a browser tab and talks to the phone in your hand over USB or Wi-Fi ADB, rooted or not, on whatever Android version it runs.
+
+Testing on the real device matters because an app behaves differently on emulated hardware. Native libraries built for ARM run as they do for users instead of failing on an x86 image, vendor builds of Android and Google services are the ones the app will meet in the field, and apps that refuse to start on an emulator or a rooted image can be examined in their normal state. Biometrics, the camera, sensors and the phone's own network stack are available too.
+
+The live screen, shell, file manager, logcat, proxy and Frida sit in the same window as the scan results, so a finding that points at a file or a log line can be opened on the device you are testing without switching tools. The decompiled source is in that tab too, and each finding links to the line it came from. A manual assessment usually means a decompiler, adb, a log viewer, a proxy and a Frida client open at once, each with its own setup, and results carried between them by hand. In Loupe they share one tab and one connection to the phone, so you can stay in one place from the first scan to the last check.
+
+Loupe also checks results against what is actually installed. The APK you decompiled and the app on the phone are not always the same build. The Play Store may have updated it, someone may have sideloaded another version, or the APK on your computer may have come from somewhere else. A recording made on one build would then be reported against the code of another, and the findings could be wrong in either direction. Loupe compares the checksums of the installed APK files with the decompiled ones and starts a dynamic session only when they match, so a result describes the app on the phone and not a nearby version of it.
+
+Every finding says how sure Loupe is (exact, probable or heuristic) and carries its evidence, steps to reproduce and a recommendation. Because the description, evidence and recommendation are already written, a finding can be copied straight into a security assessment report, or exported as a Markdown report for the whole app. Checks that could not run are listed as inconclusive or not tested, with the reason, so an empty section is never mistaken for a clean one.
 
 ## Getting started
 
